@@ -1,0 +1,212 @@
+{
+  "info": {
+    "name": "Images API - NestJS",
+    "description": "API collection for testing image upload, list, and retrieval endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Images",
+      "item": [
+        {
+          "name": "1. Upload Image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    pm.test('Image uploaded successfully', function () {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    });",
+                  "    ",
+                  "    let jsonData = pm.response.json();",
+                  "    pm.environment.set('imageId', jsonData.id);",
+                  "    console.log('Image ID saved: ' + jsonData.id);",
+                  "} else {",
+                  "    pm.test('Upload failed', function () {",
+                  "        pm.expect(pm.response.code).to.equal(200);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "test-image.jpg"
+                },
+                {
+                  "key": "title",
+                  "value": "Test Image - Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "width",
+                  "value": "200",
+                  "type": "text"
+                },
+                {
+                  "key": "height",
+                  "value": "200",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/images",
+              "host": ["{{baseUrl}}"],
+              "path": ["images"]
+            },
+            "description": "Upload a new image with title and optional resize parameters"
+          },
+          "response": []
+        },
+        {
+          "name": "2. List All Images",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('List images - Success', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "let jsonData = pm.response.json();",
+                  "pm.test('Response has items and pagination', function () {",
+                  "    pm.expect(jsonData).to.have.property('items');",
+                  "    pm.expect(jsonData).to.have.property('total');",
+                  "    pm.expect(jsonData).to.have.property('page');",
+                  "    pm.expect(jsonData).to.have.property('limit');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["images"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get list of all images with pagination"
+          },
+          "response": []
+        },
+        {
+          "name": "3. List Images - Filter by Title",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Filter images by title - Success', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "let jsonData = pm.response.json();",
+                  "pm.test('Response contains filtered results', function () {",
+                  "    pm.expect(jsonData).to.have.property('items');",
+                  "    pm.expect(jsonData.items).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images?title=Test&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["images"],
+              "query": [
+                {
+                  "key": "title",
+                  "value": "Test"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get list of images filtered by title (contains search)"
+          },
+          "response": []
+        },
+        {
+          "name": "4. Get Single Image by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get single image - Success', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "let jsonData = pm.response.json();",
+                  "pm.test('Image has all required fields', function () {",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('url');",
+                  "    pm.expect(jsonData).to.have.property('width');",
+                  "    pm.expect(jsonData).to.have.property('height');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/{{imageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["images", "{{imageId}}"]
+            },
+            "description": "Get a single image by its ID (use imageId from upload response)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "imageId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
